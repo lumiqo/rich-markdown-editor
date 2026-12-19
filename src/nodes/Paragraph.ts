@@ -33,7 +33,8 @@ export default class Paragraph extends Node {
       node.childCount === 0 &&
       !state.inTable
     ) {
-      state.write("\\\n");
+      state.write("\\");
+      state.closeBlock(node);
     } else {
       state.renderInline(node);
       state.closeBlock(node);

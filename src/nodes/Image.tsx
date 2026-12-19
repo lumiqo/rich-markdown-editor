@@ -3,7 +3,7 @@ import { DownloadIcon } from "outline-icons";
 import { Plugin, TextSelection, NodeSelection } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";
 import styled from "styled-components";
-import ImageZoom from "react-medium-image-zoom";
+import ImageZoom from "../components/ImageZoom";
 import getDataTransferFiles from "../lib/getDataTransferFiles";
 import uploadPlaceholderPlugin from "../lib/uploadPlaceholder";
 import insertFiles from "../commands/insertFiles";
@@ -249,7 +249,7 @@ export default class Image extends Node {
   };
 
   component = props => {
-    const { theme, isSelected } = props;
+    const { isSelected } = props;
     const { alt, src, title, layoutClass } = props.node.attrs;
     const className = layoutClass ? `image image-${layoutClass}` : "image";
 
@@ -271,12 +271,6 @@ export default class Image extends Node {
               alt,
               title,
             }}
-            defaultStyles={{
-              overlay: {
-                backgroundColor: theme.background,
-              },
-            }}
-            shouldRespectMaxDimension
           />
         </ImageWrapper>
         <Caption

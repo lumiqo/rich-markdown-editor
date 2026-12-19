@@ -1,5 +1,4 @@
 import * as React from "react";
-import ReactDOM from "react-dom";
 import { ThemeProvider } from "styled-components";
 import { EditorView, Decoration } from "prosemirror-view";
 import Extension from "../lib/Extension";
@@ -15,6 +14,8 @@ type Component = (options: {
   getPos: () => number;
 }) => React.ReactElement;
 
+let nextPortalId = 0;
+
 export default class ComponentView {
   component: Component;
   editor: Editor;
@@ -22,9 +23,10 @@ export default class ComponentView {
   node: Node;
   view: EditorView;
   getPos: () => number;
-  decorations: Decoration<{ [key: string]: any }>[];
+  decorations: readonly Decoration[];
   isSelected = false;
-  dom: HTMLElement | null;
+  dom: HTMLElement;
+  portalId: string;
 
   // See https://prosemirror.net/docs/ref/#view.NodeView
   constructor(
@@ -42,10 +44,14 @@ export default class ComponentView {
       ? document.createElement("span")
       : document.createElement("div");
 
+    this.portalId = `node-view-${nextPortalId++}`;
+
     this.renderElement();
   }
 
   renderElement() {
+    if (!this.dom) return;
+
     const { dark } = this.editor.props;
     const theme = this.editor.props.theme || (dark ? darkTheme : lightTheme);
 
@@ -57,9 +63,11 @@ export default class ComponentView {
       getPos: this.getPos,
     });
 
-    ReactDOM.render(
-      <ThemeProvider theme={theme}>{children}</ThemeProvider>,
-      this.dom
+    // Rendered as a portal by the editor component (see setNodeViewPortal)
+    this.editor.setNodeViewPortal(
+      this.portalId,
+      this.dom,
+      <ThemeProvider theme={theme}>{children}</ThemeProvider>
     );
   }
 
@@ -92,10 +100,8 @@ export default class ComponentView {
   }
 
   destroy() {
-    if (this.dom) {
-      ReactDOM.unmountComponentAtNode(this.dom);
-    }
-    this.dom = null;
+    this.editor.removeNodeViewPortal(this.portalId);
+    this.dom = null as any;
   }
 
   ignoreMutation() {

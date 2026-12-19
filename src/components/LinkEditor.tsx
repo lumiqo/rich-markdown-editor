@@ -1,5 +1,5 @@
 import * as React from "react";
-import { setTextSelection } from "prosemirror-utils";
+import { setTextSelection } from "../lib/prosemirrorUtils";
 import { EditorView } from "prosemirror-view";
 import { Mark } from "prosemirror-model";
 import {
@@ -175,6 +175,7 @@ class LinkEditor extends React.Component<Props, State> {
 
       case "ArrowDown":
         if (event.shiftKey) return;
+      // eslint-disable-next-line no-fallthrough
       case "Tab": {
         event.preventDefault();
         event.stopPropagation();

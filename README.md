@@ -5,7 +5,7 @@
 # rich-markdown-editor
 
 A React and [Prosemirror](https://prosemirror.net/) based editor that powers [Outline](http://getoutline.com) and can also be used for displaying content in a read-only fashion.
-The editor is WYSIWYG and includes formatting tools whilst retaining the ability to write markdown shortcuts inline and output plain Markdown. See the **[Live demo storybook](https://rich-markdown-editor-demo.onrender.com/)**.
+The editor is WYSIWYG and includes formatting tools whilst retaining the ability to write markdown shortcuts inline and output plain Markdown.
 
 > Important Note: This project is **not attempting to be an all-purpose Markdown editor**. It is built for the [Outline](http://getoutline.com) knowledge base, and whilst others are welcome to fork or use this package in your own products, development decisions are centered around the needs of Outline.
 
@@ -16,16 +16,10 @@ The editor is WYSIWYG and includes formatting tools whilst retaining the ability
 ### Install
 
 ```bash
-yarn add rich-markdown-editor
+npm install rich-markdown-editor react react-dom styled-components@5
 ```
 
-or
-
-```bash
-npm install rich-markdown-editor
-```
-
-Note that `react`, `react-dom`, and `styled-components` are _required_ peer dependencies.
+`react` / `react-dom` (^19) and `styled-components` (^5.3.11) are _required_ peer dependencies. No `--legacy-peer-deps`, `overrides` or host-side shims are needed. The package ships ESM and CommonJS builds with TypeScript declarations (`rich-markdown-editor` and `rich-markdown-editor/server`).
 
 ### Import
 
@@ -37,7 +31,7 @@ import Editor from "rich-markdown-editor";
 />
 ```
 
-Clone this repo and run the Storybook with `yarn start` to see a wide variety of example usage.
+See `MODERNIZATION.md` for compatibility notes. A runnable demo lives in the maintainers' companion repository.
 
 
 ### Props
@@ -309,15 +303,14 @@ their level in the hierarchy, and the anchor id. This is useful to construct you
 
 ## Contributing
 
-This project uses [yarn](https://yarnpkg.com) to manage dependencies. You can use npm however it will not respect the yarn lock file and may install slightly different versions.
+Requires Node >= 20 (developed on 24) and npm.
 
 ```
-yarn install
+npm install
+npm test        # vitest (unit, round-trip and jsdom/React 19 mount tests)
+npm run lint    # tsc --noEmit + eslint
+npm run build   # tsup (ESM + CJS) and tsc (declarations) into dist/
 ```
-
-When running in development Storybook is included to example editors with hot reloading. After installing dependencies run `yarn start` to get going.
-
-When developing using `yarn link`, you can use `yarn watch` to continuously rebuild on change into `dist` as you make changes.
 
 ## License
 

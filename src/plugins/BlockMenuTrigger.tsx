@@ -1,9 +1,9 @@
 import { InputRule } from "prosemirror-inputrules";
-import ReactDOM from "react-dom";
+import { renderToStaticMarkup } from "react-dom/server";
 import * as React from "react";
 import { Plugin } from "prosemirror-state";
 import { isInTable } from "prosemirror-tables";
-import { findParentNode } from "prosemirror-utils";
+import { findParentNode } from "../lib/prosemirrorUtils";
 import { PlusIcon } from "outline-icons";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import Extension from "../lib/Extension";
@@ -46,7 +46,7 @@ export default class BlockMenuTrigger extends Extension {
     const button = document.createElement("button");
     button.className = "block-menu-trigger";
     button.type = "button";
-    ReactDOM.render(<PlusIcon color="currentColor" />, button);
+    button.innerHTML = renderToStaticMarkup(<PlusIcon color="currentColor" />);
 
     return [
       new Plugin({
@@ -63,6 +63,7 @@ export default class BlockMenuTrigger extends Extension {
               // timeout ensures that the delete has been handled by prosemirror
               // and any characters removed, before we evaluate the rule.
               setTimeout(() => {
+                if (view.isDestroyed) return;
                 const { pos } = view.state.selection.$from;
                 return run(view, pos, pos, OPEN_REGEX, (state, match) => {
                   if (match) {

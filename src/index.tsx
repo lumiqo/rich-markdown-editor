@@ -10,7 +10,8 @@ import { Schema, NodeSpec, MarkSpec, Slice } from "prosemirror-model";
 import { inputRules, InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
 import { baseKeymap } from "prosemirror-commands";
-import { selectColumn, selectRow, selectTable } from "prosemirror-utils";
+import { selectColumn, selectRow, selectTable } from "./lib/prosemirrorUtils";
+import * as ReactDOM from "react-dom";
 import { ThemeProvider } from "styled-components";
 import { light as lightTheme, dark as darkTheme } from "./styles/theme";
 import baseDictionary from "./dictionary";
@@ -137,7 +138,7 @@ export type Props = {
   uploadImage?: (file: File) => Promise<string>;
   onBlur?: () => void;
   onFocus?: () => void;
-  onSave?: ({ done: boolean }) => void;
+  onSave?: (options: { done: boolean }) => void;
   onCancel?: () => void;
   onChange?: (value: () => string) => void;
   onImageUploadStart?: () => void;
@@ -217,7 +218,35 @@ class RichMarkdownEditor extends React.PureComponent<Props, State> {
   commands: Record<string, any>;
   rulePlugins: PluginSimple[];
 
+  /**
+   * React elements rendered inside ProseMirror node views. They are rendered as
+   * portals from this component so that they share React context, are updated
+   * in React's normal batching, and are cleaned up on unmount - no secondary
+   * roots (ReactDOM.render / createRoot) are needed.
+   */
+  nodeViewPortals = new Map<
+    string,
+    { container: HTMLElement; element: React.ReactNode }
+  >();
+  private isMounted = false;
+
+  setNodeViewPortal(
+    id: string,
+    container: HTMLElement,
+    element: React.ReactNode
+  ) {
+    this.nodeViewPortals.set(id, { container, element });
+    if (this.isMounted) this.forceUpdate();
+  }
+
+  removeNodeViewPortal(id: string) {
+    if (this.nodeViewPortals.delete(id) && this.isMounted) {
+      this.forceUpdate();
+    }
+  }
+
   componentDidMount() {
+    this.isMounted = true;
     this.init();
 
     if (this.props.scrollTo) {
@@ -231,6 +260,13 @@ class RichMarkdownEditor extends React.PureComponent<Props, State> {
     if (this.props.autoFocus) {
       this.focusAtEnd();
     }
+  }
+
+  componentWillUnmount() {
+    this.isMounted = false;
+    // destroys node views, which in turn removes their portals
+    this.view?.destroy();
+    this.nodeViewPortals.clear();
   }
 
   componentDidUpdate(prevProps: Props) {
@@ -482,7 +518,7 @@ class RichMarkdownEditor extends React.PureComponent<Props, State> {
   }
 
   createSerializer() {
-    return this.extensions.serializer();
+    return this.extensions.serializer() as unknown as MarkdownSerializer;
   }
 
   createParser() {
@@ -603,7 +639,24 @@ class RichMarkdownEditor extends React.PureComponent<Props, State> {
   };
 
   value = (): string => {
-    return this.serializer.serialize(this.view.state.doc);
+    let { doc } = this.view.state;
+
+    // The trailing node plugin keeps an empty paragraph after non-text blocks
+    // so the cursor can always leave them. It carries no content, so it is not
+    // persisted (otherwise every save would append another "\\" paragraph).
+    const last = doc.lastChild;
+    const before = doc.childCount > 1 ? doc.child(doc.childCount - 2) : null;
+    if (
+      last &&
+      before &&
+      last.type.name === "paragraph" &&
+      last.childCount === 0 &&
+      !["paragraph", "heading"].includes(before.type.name)
+    ) {
+      doc = doc.cut(0, doc.content.size - last.nodeSize);
+    }
+
+    return this.serializer.serialize(doc);
   };
 
   handleChange = () => {
@@ -759,7 +812,9 @@ class RichMarkdownEditor extends React.PureComponent<Props, State> {
               rtl={isRTL}
               readOnly={readOnly}
               readOnlyWriteCheckboxes={readOnlyWriteCheckboxes}
-              ref={ref => (this.element = ref)}
+              ref={ref => {
+                this.element = ref;
+              }}
             />
             {!readOnly && this.view && (
               <React.Fragment>
@@ -814,6 +869,9 @@ class RichMarkdownEditor extends React.PureComponent<Props, State> {
               </React.Fragment>
             )}
           </React.Fragment>
+          {Array.from(this.nodeViewPortals, ([id, { container, element }]) =>
+            ReactDOM.createPortal(element, container, id)
+          )}
         </ThemeProvider>
       </Flex>
     );

@@ -7,6 +7,10 @@ export default class HardBreak extends Node {
     return "br";
   }
 
+  get markdownToken() {
+    return "hardbreak";
+  }
+
   get schema() {
     return {
       inline: true,
@@ -41,7 +45,13 @@ export default class HardBreak extends Node {
   }
 
   toMarkdown(state) {
-    state.write(" \\n ");
+    if (state.inTable) {
+      // table cells are single-line, a break is written as an escaped "n"
+      state.write("\\n");
+    } else {
+      // CommonMark hard break: backslash at the end of the line
+      state.write("\\\n");
+    }
   }
 
   parseMarkdown() {

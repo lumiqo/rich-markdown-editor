@@ -16,11 +16,10 @@ import {
   toggleHeaderRow,
 } from "prosemirror-tables";
 import {
-  addRowAt,
+  insertRowAt,
   createTable,
   getCellsInColumn,
-  moveRow,
-} from "prosemirror-utils";
+} from "../lib/prosemirrorUtils";
 import { Plugin, TextSelection } from "prosemirror-state";
 import tablesRule from "../rules/tables";
 
@@ -80,12 +79,10 @@ export default class Table extends Node {
       deleteColumn: () => deleteColumn,
       addRowAfter: ({ index }) => (state, dispatch) => {
         if (index === 0) {
-          // A little hack to avoid cloning the heading row by cloning the row
-          // beneath and then moving it to the right index.
-          const tr = addRowAt(index + 2, true)(state.tr);
-          dispatch(moveRow(index + 2, index + 1)(tr));
+          // Avoid cloning the heading row: use the row beneath as the template.
+          dispatch(insertRowAt(1, 1)(state.tr));
         } else {
-          dispatch(addRowAt(index + 1, true)(state.tr));
+          dispatch(insertRowAt(index + 1, index)(state.tr));
         }
       },
       deleteRow: () => deleteRow,
@@ -109,7 +106,7 @@ export default class Table extends Node {
         // row index and add the row below that?
         const cells = getCellsInColumn(0)(state.selection) || [];
 
-        dispatch(addRowAt(cells.length, true)(state.tr));
+        dispatch(insertRowAt(cells.length, cells.length - 1)(state.tr));
         return true;
       },
     };

@@ -1,5 +1,5 @@
 import MarkdownIt from "markdown-it";
-import Token from "markdown-it/lib/token";
+import Token from "markdown-it/lib/token.mjs";
 
 const BREAK_REGEX = /(?:^|[^\\])\\n/;
 
@@ -31,7 +31,7 @@ export default function markdownTables(md: MarkdownIt): void {
               tokens[i].children?.push(token);
 
               if (index < breakParts.length - 1) {
-                const brToken = new Token("br", "br", 1);
+                const brToken = new Token("hardbreak", "br", 0);
                 tokens[i].children?.push(brToken);
               }
             });

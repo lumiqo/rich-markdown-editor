@@ -7,26 +7,15 @@
     "esModuleInterop": true,
     "allowJs": true,
     "resolveJsonModule": true,
-    "module": "commonjs",
-    "target": "es2017",
-    "lib": ["dom", "es2018"],
-    "jsx": "react",
-    "types": [
-      "react",
-      "jest"
-    ],
-    "rootDir": "src",
-    "outDir": "dist",
-    "stripInternal": true,
-    "removeComments": true,
-    "declarationMap": true,
-    "declaration": true,
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": ["dom", "dom.iterable", "es2022"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["react", "node", "vitest/globals"]
   },
-  "include": [
-    "src/**/*"
-  ],
-  "exclude": [
-    "dist",
-    "node_modules"
-  ]
+  "include": ["src/**/*"],
+  "exclude": ["dist", "node_modules"]
 }

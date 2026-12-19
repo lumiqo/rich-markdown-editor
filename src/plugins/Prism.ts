@@ -1,9 +1,10 @@
-import refractor from "refractor/core";
+import { refractor } from "refractor/core";
+import type { RootContent } from "hast";
 import flattenDeep from "lodash/flattenDeep";
 import { Plugin, PluginKey, Transaction } from "prosemirror-state";
 import { Node } from "prosemirror-model";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { findBlockNodes } from "prosemirror-utils";
+import { findBlockNodes } from "../lib/prosemirrorUtils";
 
 export const LANGUAGES = {
   none: "None", // additional entry to disable highlighting
@@ -42,17 +43,20 @@ function getDecorations({ doc, name }: { doc: Node; name: string }) {
   );
 
   function parseNodes(
-    nodes: refractor.RefractorNode[],
+    nodes: RootContent[],
     classNames: string[] = []
   ): any {
     return nodes.map(node => {
       if (node.type === "element") {
-        const classes = [...classNames, ...(node.properties.className || [])];
+        const classes = [
+          ...classNames,
+          ...((node.properties?.className as string[]) || []),
+        ];
         return parseNodes(node.children, classes);
       }
 
       return {
-        text: node.value,
+        text: "value" in node ? node.value : "",
         classes: classNames,
       };
     });
@@ -67,7 +71,7 @@ function getDecorations({ doc, name }: { doc: Node; name: string }) {
 
     if (!cache[block.pos] || !cache[block.pos].node.eq(block.node)) {
       const nodes = refractor.highlight(block.node.textContent, language);
-      const _decorations = flattenDeep(parseNodes(nodes))
+      const _decorations = flattenDeep(parseNodes(nodes.children))
         .map((node: ParsedNode) => {
           const from = startPos;
           const to = from + node.text.length;
@@ -112,7 +116,7 @@ export default function Prism({ name }) {
   return new Plugin({
     key: new PluginKey("prism"),
     state: {
-      init: (_: Plugin, { doc }) => {
+      init: (_, { doc }) => {
         return DecorationSet.create(doc, []);
       },
       apply: (transaction: Transaction, decorationSet, oldState, state) => {
@@ -131,16 +135,22 @@ export default function Prism({ name }) {
       },
     },
     view: view => {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
       if (!highlighted) {
         // we don't highlight code blocks on the first render as part of mounting
         // as it's expensive (relative to the rest of the document). Instead let
         // it render un-highlighted and then trigger a defered render of Prism
         // by updating the plugins metadata
-        setTimeout(() => {
+        timeout = setTimeout(() => {
+          if (view.isDestroyed) return;
           view.dispatch(view.state.tr.setMeta("prism", { loaded: true }));
         }, 10);
       }
-      return {};
+      return {
+        destroy() {
+          if (timeout) clearTimeout(timeout);
+        },
+      };
     },
     props: {
       decorations(state) {

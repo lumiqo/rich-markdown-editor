@@ -1,8 +1,8 @@
 import * as React from "react";
 import capitalize from "lodash/capitalize";
-import { Portal } from "react-portal";
+import { Portal } from "./Portal";
 import { EditorView } from "prosemirror-view";
-import { findDomRefAtPos, findParentNode } from "prosemirror-utils";
+import { findDomRefAtPos, findParentNode } from "../lib/prosemirrorUtils";
 import styled from "styled-components";
 import { EmbedDescriptor, MenuItem, ToastType } from "../types";
 import Input from "./Input";
@@ -58,7 +58,7 @@ type State = {
   selectedIndex: number;
 };
 
-class CommandMenu<T = MenuItem> extends React.Component<Props<T>, State> {
+class CommandMenu<T extends MenuItem = MenuItem> extends React.Component<Props<T>, State> {
   menuRef = React.createRef<HTMLDivElement>();
   inputRef = React.createRef<HTMLInputElement>();
 
