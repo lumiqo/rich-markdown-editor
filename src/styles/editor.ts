@@ -91,6 +91,17 @@ export const StyledEditor = styled("div")<{
     caret-color: transparent;
   }
 
+  /* Required by newer prosemirror-view releases (previously inlined in
+     prosemirror-view's stylesheet, which this editor does not import):
+     protect the cursor-placement hack node from generic img rules */
+  img.ProseMirror-separator {
+    display: inline !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
   .ProseMirror-selectednode {
     outline: 2px solid
       ${props => (props.readOnly ? "transparent" : props.theme.selected)};
