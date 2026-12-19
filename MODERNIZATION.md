@@ -20,3 +20,4 @@ Tested stack: React / React DOM 19.3.1, TypeScript 5.9.3, `@types/react` 19.2.14
 - **Empty paragraphs** are written as a line containing only `\`, separated by blank lines (`a\n\n\\\n\nb`), so adjacent empty paragraphs are no longer merged. The older output form (`\` directly followed by text) is still read correctly.
 - The empty paragraph the trailing-node plugin keeps at the end of the document is no longer persisted by `value()`.
 - Hard breaks in table cells serialize as `\n` without padding spaces (the old output grew by two spaces on every round trip).
+- `data:image/svg+xml` URIs are accepted as inline image sources only. Links and reference definitions keep markdown-it's default validation, because an opened SVG document can run scripts.

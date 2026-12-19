@@ -81,4 +81,19 @@ describe("images", () => {
   test("javascript: URLs are still rejected", () => {
     expect(renderToHtml("![alt](javascript:alert(1))")).not.toContain("<img");
   });
+
+  test("svg data URIs are not accepted as links", () => {
+    const src = "data:image/svg+xml,%3Csvg%20onload=%22alert(1)%22%2F%3E";
+    const doc = parser.parse(`[click](${src})`).toJSON();
+    expect(JSON.stringify(doc)).not.toContain('"type":"link"');
+    expect(renderToHtml(`[click](${src})`)).not.toContain("<a");
+  });
+
+  test("reference definitions do not accept svg data URIs", () => {
+    // A definition can be shared by images and links, so it stays rejected.
+    const src = "data:image/svg+xml;utf8,%3Csvg%2F%3E";
+    const html = renderToHtml(`![alt][img] and [link][img]\n\n[img]: ${src}`);
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("<a");
+  });
 });
