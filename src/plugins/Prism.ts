@@ -1,6 +1,6 @@
 import { refractor } from "refractor/core";
 import type { RootContent } from "hast";
-import flattenDeep from "lodash/flattenDeep";
+import { flattenDeep } from "lodash-es";
 import { Plugin, PluginKey, Transaction } from "prosemirror-state";
 import { Node } from "prosemirror-model";
 import { Decoration, DecorationSet } from "prosemirror-view";

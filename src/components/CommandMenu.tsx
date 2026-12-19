@@ -1,5 +1,5 @@
 import * as React from "react";
-import capitalize from "lodash/capitalize";
+import { capitalize } from "lodash-es";
 import { Portal } from "./Portal";
 import { EditorView } from "prosemirror-view";
 import { findDomRefAtPos, findParentNode } from "../lib/prosemirrorUtils";

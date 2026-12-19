@@ -303,7 +303,7 @@ their level in the hierarchy, and the anchor id. This is useful to construct you
 
 ## Contributing
 
-Requires Node >= 20 (developed on 24) and npm.
+Requires Node >= 20.19 (developed on 24) and npm.
 
 ```
 npm install

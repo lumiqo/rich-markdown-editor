@@ -10,7 +10,7 @@ Tested stack: React / React DOM 19.3.1, TypeScript 5.9.3, `@types/react` 19.2.14
 - **`react-portal` and `react-medium-image-zoom` were removed.** Replaced by an internal `Portal` and a small `ImageZoom` (click to open a full-window overlay; Esc, click or scroll closes). The zoom animation of the old library is not reproduced.
 - **`prosemirror-utils` was removed.** The helpers the editor needs live in `src/lib/prosemirrorUtils.ts` (built on `prosemirror-tables` 1.8). "Add row" on the header row now uses the first body row as the template (same visible result as before).
 - **ProseMirror** is on current releases (view 1.44, model 1.25, state 1.4, transform 1.13, tables 1.8, markdown 1.14) with a single instance of each. Their own typings replace `@types/prosemirror-*`.
-- **markdown-it 14, markdown-it-emoji 3, markdown-it-container 4, gemoji 8, refractor 5, outline-icons 4**. `refractor` is ESM-only; the CJS build `require()`s it, which needs Node >= 20.19/22.12 (consumers using bundlers are unaffected).
+- **markdown-it 14, markdown-it-emoji 3, markdown-it-container 4, gemoji 8, refractor 5, outline-icons 4**. `refractor` is ESM-only; the CJS build `require()`s it, which needs Node >= 20.19 (consumers using bundlers are unaffected).
 - **Packaging.** `exports` map with ESM (`dist/index.js`) and CJS (`dist/index.cjs`) builds plus `./server`; only `dist` is published. `typings` became `types`.
 - **Tooling.** yarn/yarn.lock -> npm/package-lock.json; jest -> vitest; storybook removed (use the demo app); eslint 9 flat config.
 
