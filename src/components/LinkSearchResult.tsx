@@ -1,6 +1,6 @@
 import * as React from "react";
 import scrollIntoView from "smooth-scroll-into-view-if-needed";
-import styled from "styled-components";
+import styled from "../lib/styled";
 
 type Props = {
   onClick: (event: React.MouseEvent) => void;

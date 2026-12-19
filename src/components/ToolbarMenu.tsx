@@ -1,6 +1,7 @@
 import * as React from "react";
 import { EditorView } from "prosemirror-view";
-import styled, { withTheme } from "styled-components";
+import styled from "../lib/styled";
+import { withTheme } from "styled-components";
 import ToolbarButton from "./ToolbarButton";
 import ToolbarSeparator from "./ToolbarSeparator";
 import theme from "../styles/theme";

@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled from "../lib/styled";
 
 type Props = { active?: boolean; disabled?: boolean };
 

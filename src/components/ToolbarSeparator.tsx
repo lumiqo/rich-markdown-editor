@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled from "../lib/styled";
 
 const Separator = styled.div`
   height: 24px;

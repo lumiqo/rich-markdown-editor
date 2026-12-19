@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled from "../lib/styled";
 
 export const StyledEditor = styled("div")<{
   rtl: boolean;

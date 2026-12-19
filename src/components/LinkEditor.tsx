@@ -9,7 +9,8 @@ import {
   TrashIcon,
   OpenIcon,
 } from "outline-icons";
-import styled, { withTheme } from "styled-components";
+import styled from "../lib/styled";
+import { withTheme } from "styled-components";
 import isUrl from "../lib/isUrl";
 import theme from "../styles/theme";
 import Flex from "./Flex";

@@ -3,7 +3,7 @@ import { capitalize } from "lodash-es";
 import { Portal } from "./Portal";
 import { EditorView } from "prosemirror-view";
 import { findDomRefAtPos, findParentNode } from "../lib/prosemirrorUtils";
-import styled from "styled-components";
+import styled from "../lib/styled";
 import { EmbedDescriptor, MenuItem, ToastType } from "../types";
 import Input from "./Input";
 import VisuallyHidden from "./VisuallyHidden";

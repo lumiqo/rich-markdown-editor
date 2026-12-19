@@ -1,6 +1,6 @@
 import * as React from "react";
 import BlockMenuItem, { Props as BlockMenuItemProps } from "./BlockMenuItem";
-import styled from "styled-components";
+import styled from "../lib/styled";
 
 const Emoji = styled.span`
   font-size: 16px;

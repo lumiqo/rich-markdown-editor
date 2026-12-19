@@ -4,7 +4,7 @@ import { EditorView } from "prosemirror-view";
 import useComponentSize from "../hooks/useComponentSize";
 import useMediaQuery from "../hooks/useMediaQuery";
 import useViewportHeight from "../hooks/useViewportHeight";
-import styled from "styled-components";
+import styled from "../lib/styled";
 
 const SSR = typeof window === "undefined";
 

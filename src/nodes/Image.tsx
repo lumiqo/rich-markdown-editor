@@ -2,7 +2,7 @@ import * as React from "react";
 import { DownloadIcon } from "outline-icons";
 import { Plugin, TextSelection, NodeSelection } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";
-import styled from "styled-components";
+import styled from "../lib/styled";
 import ImageZoom from "../components/ImageZoom";
 import getDataTransferFiles from "../lib/getDataTransferFiles";
 import uploadPlaceholderPlugin from "../lib/uploadPlaceholder";

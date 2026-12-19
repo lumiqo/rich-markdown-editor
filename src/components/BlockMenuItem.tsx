@@ -1,6 +1,7 @@
 import * as React from "react";
 import scrollIntoView from "smooth-scroll-into-view-if-needed";
-import styled, { withTheme } from "styled-components";
+import styled from "../lib/styled";
+import { withTheme } from "styled-components";
 import theme from "../styles/theme";
 
 export type Props = {
