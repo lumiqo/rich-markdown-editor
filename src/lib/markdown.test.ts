@@ -70,3 +70,15 @@ describe("general round trips", () => {
     expect(roundTrip(once)).toBe(once);
   });
 });
+
+describe("images", () => {
+  test("svg data URIs are recognised as images", () => {
+    const src = "data:image/svg+xml;utf8,%3Csvg%2F%3E";
+    expect(roundTrip(`![alt](${src})`)).toContain(`![alt](${src})`);
+    expect(renderToHtml(`![alt](${src})`)).toContain("<img");
+  });
+
+  test("javascript: URLs are still rejected", () => {
+    expect(renderToHtml("![alt](javascript:alert(1))")).not.toContain("<img");
+  });
+});
