@@ -91,15 +91,13 @@ export const StyledEditor = styled("div")<{
     caret-color: transparent;
   }
 
-  /* Required by newer prosemirror-view releases (previously inlined in
-     prosemirror-view's stylesheet, which this editor does not import):
-     protect the cursor-placement hack node from generic img rules */
-  img.ProseMirror-separator {
-    display: inline !important;
-    border: none !important;
-    margin: 0 !important;
-    width: 0 !important;
-    height: 0 !important;
+  /* Newer prosemirror-view releases append an <img class="ProseMirror-separator">
+     and trailing <br> after a trailing inline node view (our image block). Left
+     visible they add an empty line below every image, which the original
+     design does not have. */
+  img.ProseMirror-separator,
+  img.ProseMirror-separator + br.ProseMirror-trailingBreak {
+    display: none !important;
   }
 
   .ProseMirror-selectednode {
