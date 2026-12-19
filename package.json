@@ -47,7 +47,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
-    "@testing-library/react": "^16.0.0",
     "@types/fuzzy-search": "^2.1.5",
     "@types/hast": "^3.0.5",
     "@types/lodash-es": "^4.17.12",
