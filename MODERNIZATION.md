@@ -21,3 +21,4 @@ Tested stack: React / React DOM 19.3.1, TypeScript 5.9.3, `@types/react` 19.2.14
 - The empty paragraph the trailing-node plugin keeps at the end of the document is no longer persisted by `value()`.
 - Hard breaks in table cells serialize as `\n` without padding spaces (the old output grew by two spaces on every round trip).
 - `data:image/svg+xml` URIs are accepted as inline image sources only. Links and reference definitions keep markdown-it's default validation, because an opened SVG document can run scripts.
+- The code block language menu resolves fence aliases (`js`, `ts`, `sh`, `yml`, `py`, …) to their language and lists unrecognised languages (e.g. `mermaid`) by name instead of showing "None". The fence info string is kept as written.

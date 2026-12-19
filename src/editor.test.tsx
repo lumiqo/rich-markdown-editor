@@ -93,3 +93,24 @@ test("works under React.StrictMode (double mount/unmount)", async () => {
   expect(ref.current!.value()).toContain("text");
   expect(errors).toEqual([]);
 });
+
+describe("code block language menu", () => {
+  const menu = () =>
+    [...container.querySelectorAll<HTMLSelectElement>(".code-block select")].map(
+      select => select.value
+    );
+
+  test("aliases select the matching language and keep the fence text", async () => {
+    const markdown = "```js\na\n```\n\n```yml\nb: 1\n```\n\n```sh\nls\n```";
+    const ref = await mount({ defaultValue: markdown });
+    expect(menu()).toEqual(["javascript", "yaml", "bash"]);
+    expect(ref.current!.value()).toBe(markdown);
+  });
+
+  test("canonical names, no language and unlisted languages", async () => {
+    await mount({ defaultValue: "```typescript\na\n```\n\n```\nb\n```\n\n```mermaid\nc\n```" });
+    expect(menu()).toEqual(["typescript", "", "mermaid"]);
+    const unlisted = container.querySelectorAll(".code-block select")[2];
+    expect(unlisted.querySelector("option:checked")?.textContent).toBe("mermaid");
+  });
+});

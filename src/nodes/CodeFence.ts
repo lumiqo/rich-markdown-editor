@@ -31,7 +31,7 @@ import { ToastType } from "../types";
 const PERSISTENCE_KEY = "rme-code-language";
 const DEFAULT_LANGUAGE = "javascript";
 
-[
+const SYNTAXES = [
   bash,
   css,
   clike,
@@ -51,7 +51,28 @@ const DEFAULT_LANGUAGE = "javascript";
   sql,
   typescript,
   yaml,
-].forEach(refractor.register);
+];
+SYNTAXES.forEach(refractor.register);
+
+// Fence info strings often use a grammar alias ("js", "sh", "yml"); map them
+// to the option the language menu offers.
+const ALIASES: Record<string, string> = {};
+for (const syntax of SYNTAXES) {
+  for (const alias of syntax.aliases) ALIASES[alias] = syntax.displayName;
+}
+
+/**
+ * The language menu option for a code block. Known names and aliases resolve
+ * to their option; anything else is kept as its own entry so the menu does
+ * not claim "None" for a language it does not list.
+ */
+export function languageOption(language?: string | null) {
+  const name = (language || "").trim();
+  const key = name.toLowerCase();
+  if (!key || key === "none") return "";
+  if (key in LANGUAGES) return key;
+  return ALIASES[key] && ALIASES[key] in LANGUAGES ? ALIASES[key] : name;
+}
 
 export default class CodeFence extends Node {
   get languageOptions() {
@@ -97,12 +118,19 @@ export default class CodeFence extends Node {
         const select = document.createElement("select");
         select.addEventListener("change", this.handleLanguageChange);
 
-        this.languageOptions.forEach(([key, label]) => {
+        const current = languageOption(node.attrs.language);
+        const options = this.languageOptions.map(([key, label]) => [
+          key === "none" ? "" : key,
+          label,
+        ]);
+        if (!options.some(([value]) => value === current)) {
+          options.push([current, current]);
+        }
+        options.forEach(([value, label]) => {
           const option = document.createElement("option");
-          const value = key === "none" ? "" : key;
           option.value = value;
-          option.innerText = label;
-          option.selected = node.attrs.language === value;
+          option.textContent = label;
+          option.selected = value === current;
           select.appendChild(option);
         });
 
